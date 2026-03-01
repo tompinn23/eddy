@@ -1,19 +1,13 @@
 use crate::config::{Commander, Config};
-use crossbeam_channel::unbounded;
-use dashmap::DashMap;
-use dirs::state_dir;
-use noot::state::GameState;
 use noot::watcher::JournalWatcher;
-use noot::{capi, JournalEvent};
-use std::collections::{HashMap, HashSet};
-use std::{any, fs};
-use std::path::{Path, PathBuf};
-use std::sync::{Arc, LazyLock, Mutex};
+use noot::capi;
 use serde::Serialize;
-use tauri::ipc::Channel;
-use tauri::{App, AppHandle, Manager, State};
-use tokio::sync::broadcast::error::RecvError;
-use uuid::{Error, Uuid};
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{LazyLock, Mutex};
+use std::fs;
+use tauri::{Manager, State};
+use uuid::Uuid;
 
 mod config;
 mod journals;
