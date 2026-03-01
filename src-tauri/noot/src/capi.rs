@@ -49,7 +49,7 @@ pub enum CAPIError {
     #[error(transparent)]
     IOError(#[from] io::Error),
     #[error(transparent)]
-    RequestTokenError(#[from] RequestTokenError<HttpClientError<Error>, BasicErrorResponse>),
+    RequestTokenError(#[from] RequestTokenError<HttpClientError<reqwest::Error>, BasicErrorResponse>),
     #[error("Oauth2 Failure")]
     Oauth2Error,
     #[error("Oauth2 Timeout")]
@@ -101,7 +101,7 @@ impl Client {
     }
 
     pub fn load<T: Into<RefreshToken>>(refresh_token: T) -> Result<Self, CAPIError> {
-        let mut ret = Self::new()?;
+        let ret = Self::new()?;
         ret.tokens.write().expect("Token Lock Failure").refresh_token = Some(refresh_token.into());
         Ok(ret)
     }
