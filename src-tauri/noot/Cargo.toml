@@ -1,0 +1,38 @@
+[package]
+name = "noot"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+python = ["dep:pyo3"]
+
+[dependencies]
+notify-debouncer-full = { version = "0.7.0", features = ["crossbeam-channel"] }
+notify = { version = "8", features = ["crossbeam-channel"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4.43", features = ["serde"] }
+regex = "1.12.3"
+semver = "1.0.27"
+anyhow = "1.0.101"
+log = "0.4.29"
+simplelog = "0.12.2"
+dashmap = "6.1.0"
+crossbeam = "0.8.4"
+pyo3 = { version = "0.28.2", optional = true}
+tokio = { version = "1.49.0", features = ["full"] }
+thiserror = "2.0.18"
+oauth2 = "5.0.0"
+hyper = { version = "1", features = ["full"] }
+http-body-util = "0.1"
+hyper-util = { version = "0.1", features = ["full"] }
+serde_urlencoded = "0.7.1"
+sha2 = "0.10.9"
+keyring = "3.6.3"
+reqwest = { version = "0.13.2", features = ["jsonó"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Win32", "Win32_Security", "Win32_System", "Win32_Security_Authorization", "Win32_System_Diagnostics", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_System_Diagnostics_Debug"] }
