@@ -1,56 +1,39 @@
 <script setup lang="ts">
-import {onMounted, ref} from 'vue'
-import {useJournalStore} from "../stores/journals.ts";
-
-import {Commander, get_journals, link_capi} from "../ipc.ts";
+import { ref } from 'vue'
+import { useJournalStore } from '../stores/journals.ts'
+import { type Commander, link_capi } from '../ipc.ts'
 
 const emit = defineEmits(['close'])
 
-const journal = useJournalStore()
-
-
-const statusLabel = {
-  idle: 'Idle',
-  watching: 'Watching',
-  error: 'Error',
-}
+const journals = useJournalStore()
 
 const getCapiButtonText = (cmdr: Commander) => {
   if (linking.value === cmdr.id) return 'Linking...'
 
   const labels = {
-    'Expired': 'Re-link CAPI',
+    'Expired':  'Re-link CAPI',
     'Unlinked': 'Link CAPI',
-    'Linked': 'Linked',
+    'Linked':   'Linked',
   }
 
   return labels[cmdr.capi_link] ?? 'Link CAPI'
 }
 
-let directories = ref<Array<Commander>>([]);
-
-onMounted(async () => {
-  directories.value = await get_journals();
-});
+const linking = ref<string | null>(null)
 
 async function loadAnother() {
-  await journal.loadJournal();
-  directories.value = await get_journals();
+  await journals.loadJournal()
 }
-
-const linking = ref<string | null>(null);
 
 async function linkCapi(cmdr: Commander) {
-  linking.value = cmdr.id;
+  linking.value = cmdr.id
   try {
-    console.log(await link_capi(cmdr.id));
-    directories.value = await get_journals();
-    console.log(directories.value)
+    await link_capi(cmdr.id)
+    await journals.refreshCommanders()
   } finally {
-    linking.value = null;
+    linking.value = null
   }
 }
-
 </script>
 
 <template>
@@ -63,20 +46,20 @@ async function linkCapi(cmdr: Commander) {
         </div>
 
         <div class="modal-body">
-          <div v-if="directories.length === 0" class="modal-empty">
+          <div v-if="journals.commanders.length === 0" class="modal-empty">
             No directories loaded yet.
           </div>
           <div
-            v-for="cmdr in directories"
+            v-for="cmdr in journals.commanders"
             class="dir-row"
           >
-            <div class="dir-cmdr">{{ cmdr.name ?? '---'}}</div>
+            <div class="dir-cmdr">{{ cmdr.name ?? '---' }}</div>
             <div class="dir-path">{{ cmdr.journal_dir }}</div>
             <button
-                class="dir-capi-btn"
-                :class="{'dir-capi-btn-linked': cmdr.capi_link === 'Linked'}"
-                :disabled="linking === cmdr.id || cmdr.capi_link === 'Linked'"
-                @click="linkCapi(cmdr)"
+              class="dir-capi-btn"
+              :class="{ 'dir-capi-btn-linked': cmdr.capi_link === 'Linked' }"
+              :disabled="linking === cmdr.id || cmdr.capi_link === 'Linked'"
+              @click="linkCapi(cmdr)"
             >{{ getCapiButtonText(cmdr) }}</button>
           </div>
         </div>

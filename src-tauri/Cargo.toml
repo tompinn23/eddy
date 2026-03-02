@@ -1,18 +1,5 @@
 [package]
 name = "edd"
-version.workspace = true
-authors.workspace = true
-edition.workspace = true
-license.workspace = true
-repository.workspace = true
-
-[workspace]
-resolver = "3"
-members = [
-    "noot"
-]
-
-[workspace.package]
 edition = "2024"
 version = "0.1.0"
 description = "A Tauri App"
@@ -39,14 +26,31 @@ tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "1.0.3+spec-1.1.0"
-crossbeam-channel = "0.5.15"
 anyhow = "1.0.102"
 dashmap = "6.1.0"
 log = "0.4.29"
 tracing-subscriber = "0.3.22"
 tracing = "0.1.44"
-noot = { path = "./noot" }
-tokio = "1.49.0"
+tokio = { version = "1.49.0", features = ["full"] }
 uuid = { version = "1.21.0", features = ["v4"] }
 dirs = "6.0.0"
 webbrowser = "1.1.0"
+notify-debouncer-full = { version = "0.7.0", features = ["crossbeam-channel"] }
+notify = { version = "8", features = ["crossbeam-channel"] }
+chrono = { version = "0.4.43", features = ["serde"] }
+regex = "1.12.3"
+semver = "1.0.27"
+thiserror = "2.0.18"
+oauth2 = "5.0.0"
+hyper = { version = "1", features = ["full"] }
+http-body-util = "0.1"
+hyper-util = { version = "0.1", features = ["full"] }
+serde_urlencoded = "0.7.1"
+sha2 = "0.10.9"
+reqwest = { version = "0.12", features = ["json"] }
+crossbeam = "0.8.4"
+macros = {path = "./macros"}
+
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Win32", "Win32_Security", "Win32_System", "Win32_System_Com", "Win32_Security_Authorization", "Win32_System_Diagnostics", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_System_Diagnostics_Debug", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging"] }

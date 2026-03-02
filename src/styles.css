@@ -572,6 +572,103 @@ html, body {
   min-width: 0;
 }
 
+/* --- CMDR Dropdown --- */
+.cmdr-dropdown {
+  position: relative;
+  display: inline-grid;
+}
+
+.cmdr-dropdown-sizer {
+  grid-area: 1/1;
+  visibility: hidden;
+  pointer-events: none;
+  height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.35rem 0.6rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.cmdr-dropdown-btn {
+  grid-area: 1/1;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--outline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color);
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+  width: 100%;
+}
+
+
+.cmdr-dropdown-btn:not(:disabled):hover,
+.cmdr-dropdown-btn:not(:disabled):focus {
+  background: var(--color);
+  color: var(--bg);
+  outline: none;
+}
+
+.cmdr-dropdown-btn:disabled {
+  cursor: default;
+  border-color: transparent;
+}
+
+.cmdr-caret {
+  font-size: 0.55rem;
+  line-height: 1;
+}
+
+.cmdr-dropdown-menu {
+  position: absolute;
+  width: 100%;
+  bottom: calc(100% + 4px);
+  left: 0;
+  background: var(--bg);
+  border: 1px solid var(--outline);
+  box-shadow: 4px 4px 0 var(--shadow-hard);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+}
+
+.cmdr-dropdown-item {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-align: left;
+  padding: 0.35rem 0.6rem;
+  border: none;
+  border-bottom: 1px solid var(--outline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color);
+  cursor: pointer;
+  text-wrap: nowrap;
+  transition: background 0.1s, color 0.1s;
+}
+
+.cmdr-dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.cmdr-dropdown-item:hover,
+.cmdr-dropdown-item.active {
+  background: var(--color);
+  color: var(--bg);
+}
+
 /* --- Scrollbar (Minimal) --- */
 .card-body::-webkit-scrollbar {
   width: 4px;

@@ -26,6 +26,7 @@ impl Commander {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Config {
     pub cmdrs: HashMap<Uuid, Commander>,
+    pub last_selected: Option<Uuid>,
 }
 
 impl Config {

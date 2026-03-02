@@ -1,9 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { ref } from 'vue'
 import { useJournalStore } from '../stores/journals.ts'
 
 const journals = useJournalStore()
-const cmdrNames = computed(() => journals.cmdrNames)
 
 const statusLabel = {
   offline:  'Offline',
@@ -11,8 +10,20 @@ const statusLabel = {
   watching: 'Watching',
   error:    'Error',
 }
-</script>
 
+const cmdrOpen = ref(false)
+
+function selectCmdr(id) {
+  journals.setActiveCmdr(id)
+  cmdrOpen.value = false
+}
+</script>
+<style scoped>
+  .cmdr-name {
+    flex-grow: 1;
+    text-align: left;
+  }
+</style>
 <template>
   <footer class="status-bar">
     <div class="status-segment">
@@ -27,23 +38,28 @@ const statusLabel = {
       <span class="status-value">{{ statusLabel[journals.status] }}</span>
     </div>
 
-    <div v-if="cmdrNames.length > 1" class="status-segment">
+    <div class="status-segment">
       <span class="status-label">CMDR</span>
-      <div class="dashboard-tabs">
+      <div class="cmdr-dropdown">
+        <div class="cmdr-dropdown-sizer" aria-hidden="true">
+          <span v-for="entry in journals.commanders" :key="entry.id">{{ entry.name }}</span>
+        </div>
         <button
-          v-for="name in cmdrNames"
-          :key="name"
-          class="dashboard-tab"
-          :class="{ active: journals.cmdr === name }"
-          @click="journals.setActiveCmdr(name)"
-        >
-          {{ name }}
-        </button>
+          class="cmdr-dropdown-btn"
+          :disabled="journals.commanders.length <= 1"
+          @click="cmdrOpen = !cmdrOpen"
+          @blur="cmdrOpen = false"
+        ><span class="cmdr-name">{{ journals.commanders.find(c => c.id === journals.activeCmdr)?.name ?? '---' }}</span><span v-if="journals.commanders.length > 1" class="cmdr-caret">▾</span></button>
+        <div class="cmdr-dropdown-menu" v-show="cmdrOpen">
+          <button
+            v-for="entry in journals.commanders"
+            :key="entry.id"
+            class="cmdr-dropdown-item"
+            :class="{ active: journals.activeCmdr === entry.id }"
+            @mousedown.prevent="selectCmdr(entry.id)"
+          >{{ entry.name }}</button>
+        </div>
       </div>
-    </div>
-    <div v-else class="status-segment">
-      <span class="status-label">CMDR</span>
-      <span class="status-value">{{ journals.cmdr }}</span>
     </div>
 
     <div class="status-segment">

@@ -1,14 +1,13 @@
+use crate::state::GameState;
+use crate::{journal, AppState, JournalEvent, CONFIG_FILE};
 use std::path::Path;
 use std::sync::Mutex;
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, State};
 use tauri::WebviewUrl::App;
+use tauri::{AppHandle, Manager, State};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::broadcast::Receiver;
 use uuid::Uuid;
-use noot::{journal, JournalEvent};
-use noot::state::GameState;
-use crate::{AppState, CONFIG_FILE};
 
 #[tauri::command]
 pub async fn add_journal(
@@ -28,15 +27,17 @@ pub async fn listen_journal(
     on_event: Channel<(GameState, JournalEvent)>
 ) -> Result<(), String> {
     let state = app.state::<Mutex<AppState>>();
-    let (_, mut rx) = {
-        let journal_dir = {
+    let mut rx = {
+        let cmdr = {
             let state = state.lock().unwrap();
-            state.config.get_directory(id).map(|d| d.journal_dir.clone())
+            state.config.get_directory(id).map(|d| {
+                return (d.name.clone(), d.journal_dir.clone());
+            })
         };
 
-        if let Some(journal_dir) = journal_dir {
+        if let Some((cmdr, journal_dir)) = cmdr {
             let state = state.lock().unwrap();
-            state.journal_watcher.add(&journal_dir).map_err(|e| e.to_string())?
+            state.journal_watcher.add(&journal_dir, cmdr).map_err(|e| e.to_string())?
         } else {
             return Err("No journal found".to_string());
         }

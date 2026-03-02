@@ -68,11 +68,12 @@ pub enum CAPIError {
     APIError(StatusCode),
 }
 
+#[derive(Debug, Clone)]
 pub struct Client {
-    tokens: RwLock<Tokens>,
-    refresh_lock: tokio::sync::Mutex<()>,
+    tokens: Arc<RwLock<Tokens>>,
+    refresh_lock: Arc<tokio::sync::Mutex<()>>,
     inner: reqwest::Client,
-    oauth_client: OauthClient
+    oauth_client: Arc<OauthClient>
 }
 
 #[derive(Debug, Default)]
@@ -93,16 +94,17 @@ impl Client {
             .build()?;
 
         Ok(Self {
-            tokens: RwLock::new(Default::default()),
-            refresh_lock: tokio::sync::Mutex::new(()),
+            tokens: Arc::new(RwLock::new(Default::default())),
+            refresh_lock: Arc::new(tokio::sync::Mutex::new(())),
             inner: http_client,
-            oauth_client: client,
+            oauth_client: Arc::new(client),
         })
     }
 
-    pub fn load<T: Into<RefreshToken>>(refresh_token: T) -> Result<Self, CAPIError> {
+    pub fn load(refresh_token: &str) -> Result<Self, CAPIError> {
+        let token = RefreshToken::new(refresh_token.to_string());
         let ret = Self::new()?;
-        ret.tokens.write().expect("Token Lock Failure").refresh_token = Some(refresh_token.into());
+        ret.tokens.write().expect("Token Lock Failure").refresh_token = Some(token);
         Ok(ret)
     }
 

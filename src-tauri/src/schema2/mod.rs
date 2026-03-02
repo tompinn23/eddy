@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 #![allow(unused_variables)]
 
+use chrono::Utc;
 use serde::{Deserialize, Serialize, Serializer};
 
 pub mod approach_body;
@@ -817,6 +818,7 @@ pub use wing_join::WingJoin;
 #[derive(Debug, Deserialize, Clone)]
 #[serde(tag = "event")]
 pub enum JournalEvent {
+    Empty,
     ApproachBody(ApproachBody),
     ApproachSettlement(ApproachSettlement),
     AsteroidCracked(AsteroidCracked),
@@ -1092,6 +1094,7 @@ pub enum JournalEvent {
 impl JournalEvent {
     pub fn timestamp(&self) -> chrono::DateTime<chrono::Utc> {
         match self {
+            JournalEvent::Empty => Utc::now(),
             JournalEvent::ApproachBody(inner) => inner.timestamp,
             JournalEvent::ApproachSettlement(inner) => inner.timestamp,
             JournalEvent::AsteroidCracked(inner) => inner.timestamp,
@@ -1372,6 +1375,12 @@ impl Serialize for JournalEvent {
         S: Serializer,
     {
         match self {
+            JournalEvent::Empty => {
+                use serde::ser::SerializeStruct;
+                let mut state = serializer.serialize_struct("JournalEvent", 1)?;
+                state.serialize_field("event", "Empty")?;
+                state.end()
+            },
             JournalEvent::ApproachBody(inner) => inner.serialize(serializer),
             JournalEvent::ApproachSettlement(inner) => inner.serialize(serializer),
             JournalEvent::AsteroidCracked(inner) => inner.serialize(serializer),

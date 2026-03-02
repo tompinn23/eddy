@@ -8,7 +8,6 @@ use std::collections::{HashMap, HashSet};
 use pyo3::pyclass;
 use serde::{Deserialize, Serialize};
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Serialize)]
 pub struct ModuleModifier {
     pub label: String,
@@ -45,7 +44,6 @@ impl From<&engineer_craft::ModifiersItem> for ModuleModifier {
     }
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Serialize)]
 pub struct ModuleEngineering {
     pub blueprint_id: i64,
@@ -79,7 +77,6 @@ impl From<Engineering> for ModuleEngineering {
     }
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Serialize)]
 pub struct FuelTanks {
     pub main: f64,
@@ -91,7 +88,6 @@ impl FuelTanks {
         Self { main, reserve }
     }
 }
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Serialize)]
 pub struct Module {
     pub ammo_in_clip: Option<i64>,
@@ -121,7 +117,6 @@ impl From<&ModulesItem> for Module {
     }
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Serialize)]
 pub struct Suit {
     pub suit_id: i64,
@@ -132,7 +127,6 @@ pub struct Suit {
     pub id: Option<i32>,
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Serialize)]
 pub struct SuitLoadout {
     pub loadout_slot_id: i64,
@@ -141,7 +135,6 @@ pub struct SuitLoadout {
     pub slots: HashMap<String, String>,
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct BackpackContents {
     pub component: HashMap<String, i32>,
@@ -150,7 +143,6 @@ pub struct BackpackContents {
     pub data: HashMap<String, i32>,
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct PowerplayInfo {
     pub power: Option<String>,
@@ -160,14 +152,12 @@ pub struct PowerplayInfo {
     pub time_pledged: Option<i64>,
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Serialize)]
 pub enum EngineerProgress {
     Ranked(i32, i32),
     Progress(String),
 }
 
-#[cfg_attr(feature = "python", pyclass(frozen, skip_from_py_object))]
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct GameState {
     // internal identifier
@@ -264,9 +254,9 @@ pub struct GameState {
 }
 
 impl GameState {
-    pub fn default_with_id(id: u64) -> Self {
+    pub fn with_name(name: Option<String>) -> Self {
         let mut ret = Self::default();
-        ret.journal_id = id;
+        ret.cmdr = name;
         ret
     }
 }

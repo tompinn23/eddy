@@ -1,70 +1,61 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { open } from '@tauri-apps/plugin-dialog'
-import { Channel, invoke } from '@tauri-apps/api/core'
-import {get_journals} from "../ipc.ts";
-
+import { type Commander, type GameState, type JournalEvent, get_journals, add_journal, listen_journal } from '../ipc.ts'
 
 interface JournalData {
   id: string
-  state: any,
-  events: any[]
+  state: GameState
+  events: JournalEvent[]
   watching: 'watching' | 'offline'
 }
 
-
 export const useJournalStore = defineStore('journals', () => {
+  const commanders = ref<Commander[]>([])
   const journals = ref<Record<string, JournalData>>({})
-  const activeCmdr = ref<string>("")
+  const activeCmdr = ref<string>('')
 
-  const cmdrNames = computed(() =>
-    Object.values(journals.value).map(j => j.state?.cmdr).filter(Boolean)
-  )
-
-  const active   = computed(() => activeCmdr.value !== "" ? journals.value[activeCmdr.value] : null)
+  const active   = computed(() => activeCmdr.value !== '' ? journals.value[activeCmdr.value] : null)
   const status   = computed(() => active.value?.watching ?? 'offline')
   const events   = computed(() => active.value?.events ?? [])
-  const cmdr     = computed(() => active.value?.state?.cmdr ?? '---')
-  const system   = computed(() => active.value?.state?.system_name ?? '---')
-  const ship     = computed(() => active.value?.state?.ship_type ?? '---')
-  const credits  = computed(() => active.value?.state?.credits ?? 0)
+  const cmdr     = computed(() => active.value?.state.cmdr ?? '---')
+  const system   = computed(() => active.value?.state.system_name ?? '---')
+  const ship     = computed(() => active.value?.state.ship_type ?? '---')
+  const credits  = computed(() => active.value?.state.credits ?? 0)
 
   async function initialize() {
-    const journals = await get_journals();
-    console.log(journals)
-    for (const journal of journals) {
-      await setupListener(journal.id);
+    commanders.value = await get_journals()
+    for (const cmdr of commanders.value) {
+      await setupListener(cmdr.id)
     }
   }
 
   async function setupListener(id: string) {
-    const channel = new Channel()
-    channel.onmessage = (message: any) => {
-      const [state, event] = message
-
+    await listen_journal(id, (state, event) => {
       if (!journals.value[id]) {
-        journals.value[id] = {
-          id: id,
-          state,
-          events: [],
-          watching: 'watching',
-        }
+        journals.value[id] = { id, state, events: [], watching: 'watching' }
       }
 
-      if (activeCmdr.value === "") {
+      if (activeCmdr.value === '') {
         activeCmdr.value = id
-        console.log("activating: {}", id)
       }
 
+      const journal = journals.value[id]
 
-      journals.value[id].state = state
+      if (event.event === 'Empty') {
+        journal.watching = 'offline'
+      } else if (journal.watching === 'offline') {
+        journal.watching = 'watching'
+      }
+
+      journal.state = state
+
       if (event.event === 'Shutdown') {
-        journals.value[id].watching = 'offline'
+        journal.watching = 'offline'
       }
-      journals.value[id].events.push(event)
-    }
 
-    await invoke('listen_journal', { id: id, onEvent: channel })
+      journal.events.push(event)
+    })
   }
 
   async function loadJournal() {
@@ -74,18 +65,25 @@ export const useJournalStore = defineStore('journals', () => {
       title: 'Select Elite Dangerous Journal Directory',
     })
 
-    if (!selected) return null
+    if (!selected) return
 
-    // First add the directory and get the ID back
-    const journalId = await invoke<string>('add_journal', { path: selected })
+    const id = await add_journal(selected)
+    commanders.value = await get_journals()
+    await setupListener(id)
+  }
 
-    await setupListener(journalId, selected);
+  async function refreshCommanders() {
+    commanders.value = await get_journals()
+  }
+
+  function setActiveCmdr(id: string) {
+    activeCmdr.value = id
   }
 
   return {
+    commanders,
     journals,
     activeCmdr,
-    cmdrNames,
     active,
     status,
     events,
@@ -95,5 +93,7 @@ export const useJournalStore = defineStore('journals', () => {
     credits,
     initialize,
     loadJournal,
+    refreshCommanders,
+    setActiveCmdr,
   }
 })

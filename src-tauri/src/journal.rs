@@ -17,7 +17,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::num::ParseIntError;
 use std::sync::{Arc, LazyLock};
-use tokio::sync::broadcast::{Receiver, Sender};
+use tokio::sync::broadcast::{Sender};
 
 static RE_LOGFILE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^Journal\.(\d{4}-\d{2}-\d{2}T\d{6})\.(\d{2})\.log$").unwrap());
@@ -529,11 +529,11 @@ pub enum JournalError {
 }
 
 pub type Result<T> = std::result::Result<T, JournalError>;
+pub type Receiver = tokio::sync::broadcast::Receiver<Result<(GameState, JournalEvent)>>;
 
 
 #[derive(Debug)]
 pub struct Journal {
-    id: u64,
     journal_dir: PathBuf,
     sender: Sender<Result<(GameState, JournalEvent)>>,
     log_handle: Option<BufReader<File>>,
@@ -569,13 +569,12 @@ pub struct Journal {
 
 impl Journal {
     pub fn new(
-        id: u64,
         journal_dir: PathBuf,
         delta: Duration,
         sender: Sender<Result<(GameState, JournalEvent)>>,
+        cmdr: Option<String>,
     ) -> Self {
         Self {
-            id,
             journal_dir,
             sender,
             log_handle: None,
@@ -599,7 +598,7 @@ impl Journal {
             version: "".to_string(),
             semver: None,
             station_services: vec![],
-            state: GameState::default_with_id(id),
+            state: GameState::with_name(cmdr),
             carrier_ids: HashMap::new(),
             slef: "".to_string(),
         }
@@ -631,12 +630,8 @@ impl Journal {
         }
     }
 
-    pub fn receiver(&self) -> Receiver<Result<(GameState, JournalEvent)>> {
+    pub fn receiver(&self) -> Receiver {
         self.sender.subscribe()
-    }
-
-    pub fn id(&self) -> u64 {
-        self.id
     }
 
     pub fn init(&mut self) {
@@ -680,8 +675,6 @@ impl Journal {
             log::debug!("finished journal file {}", log_file);
         }
 
-
-
         self.game_was_running = process::running(self.journal_dir.to_str().unwrap());
 
         if self.live {
@@ -691,7 +684,10 @@ impl Journal {
                 let _ = self.sender.send(Ok((self.state.clone(), entry)));
             } else {
                 self.live = false;
+                //let _ = self.sender.send(Ok((self.state.clone(), JournalEvent::Empty)));
             }
+        } else {
+            //let _ = self.sender.send(Ok((self.state.clone(), JournalEvent::Empty)));
         }
 
         self.init = true;
@@ -929,7 +925,7 @@ impl Journal {
                 self.station_services.clear();
                 self.started = chrono::Utc.timestamp_nanos(0);
 
-                self.state = GameState::default_with_id(self.id);
+                self.state = GameState::with_name(self.state.cmdr.clone()); // keep old cmdr unless explicitly new one appears
                 self.populate_version_info(&event);
             }
             JournalEvent::Commander(ev) => {
